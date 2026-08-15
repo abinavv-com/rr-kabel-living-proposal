@@ -11,7 +11,7 @@ const SOURCE = {
   investors: {
     kind: "public",
     label: "RR Kabel investor disclosures",
-    url: "https://www.rrkabel.com/investors/",
+    url: "https://www.rrkabel.com/investor/",
   },
   research: {
     kind: "public",

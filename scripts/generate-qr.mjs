@@ -23,14 +23,26 @@ try {
   process.exit(1);
 }
 
-// Check protocol: must be https, or http for localhost
-const isLocalhost =
-  url.hostname === "localhost" || url.hostname === "127.0.0.1";
-if (url.protocol !== "https:" && !(isLocalhost && url.protocol === "http:")) {
+// Production must be https. Plain http is allowed only on the local machine or a private
+// LAN address, so a QR can be scanned from a phone while developing.
+const isPrivateHost =
+  url.hostname === "localhost" ||
+  url.hostname === "127.0.0.1" ||
+  /^10\./.test(url.hostname) ||
+  /^192\.168\./.test(url.hostname) ||
+  /^172\.(1[6-9]|2\d|3[01])\./.test(url.hostname);
+
+if (url.protocol !== "https:" && !(isPrivateHost && url.protocol === "http:")) {
   console.error(
-    `Error: PROPOSAL_URL must use https (or http://localhost for development): ${proposalUrl}`
+    `Error: PROPOSAL_URL must use https (or http:// on localhost or a private LAN address for development): ${proposalUrl}`
   );
   process.exit(1);
+}
+
+if (url.protocol === "http:") {
+  console.warn(
+    `Warning: generating a development QR for ${proposalUrl} — regenerate against the https deployment URL before printing.`
+  );
 }
 
 // Create public/qr directory
