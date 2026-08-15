@@ -8,8 +8,10 @@ export function Roadmap({ phases }: { phases: RoadmapPhase[] }) {
         <p className="eyebrow mb-2">What we propose</p>
         <h1 className="font-display text-3xl sm:text-4xl mb-3">The first 90 days</h1>
         <p className="text-sm text-graphite-soft">
-          This is HMC's proposed shape for the engagement.{" "}
-          <span className="eyebrow inline-block">HMC point of view</span>
+          This is HMC&rsquo;s proposed shape for the engagement.{" "}
+          <span className="eyebrow ml-1 inline-block rounded-full border border-stone px-2.5 py-1 align-middle">
+            HMC point of view
+          </span>
         </p>
       </div>
 
@@ -21,14 +23,14 @@ export function Roadmap({ phases }: { phases: RoadmapPhase[] }) {
         />
 
         {phases.map((phase, index) => (
-          <li key={phase.id} className="relative">
+          <li key={phase.id} className="relative md:flex md:flex-col">
             {/* Step number badge */}
             <div className="absolute left-0 top-5 z-10 w-10 h-10 rounded-full bg-signal text-ivory-raised flex items-center justify-center text-sm font-medium md:left-auto md:top-0 md:relative md:mb-4 md:w-8 md:h-8">
               {index + 1}
             </div>
 
             {/* Phase card */}
-            <div className="surface p-5 ml-14 md:ml-0">
+            <div className="surface p-5 ml-14 md:ml-0 md:flex-1">
               <p className="eyebrow mb-2">{phase.days}</p>
               <h3 className="font-display text-xl mb-2 text-graphite">{phase.title}</h3>
               <p className="text-graphite-soft mt-2 leading-relaxed text-sm mb-4">

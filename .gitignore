@@ -8,3 +8,5 @@ dist/
 
 public/qr/*.png
 public/qr/*.svg
+test-results/
+playwright-report/

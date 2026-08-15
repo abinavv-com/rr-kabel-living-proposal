@@ -9,32 +9,40 @@ export const THEME_LABELS: Record<ThemeId, string> = {
   channel: "Channel",
 };
 
-// Desktop constellation positions (wider spread)
-const DESKTOP_POSITIONS: Record<string, { top: string; left: string }> = {
-  "spec-to-reel-copilot": { top: "25%", left: "20%" },
-  "tender-radar": { top: "15%", left: "50%" },
-  "distributor-signal": { top: "25%", left: "80%" },
-  "counter-answer": { top: "50%", left: "85%" },
-  "line-yield-watch": { top: "60%", left: "70%" },
-  "maintenance-foresight": { top: "75%", left: "50%" },
-  "quality-dossier": { top: "60%", left: "30%" },
-  "input-cost-lens": { top: "50%", left: "15%" },
-  "sku-rationaliser": { top: "35%", left: "50%" },
-  "export-compliance-desk": { top: "75%", left: "80%" },
+const THEME_DOT: Record<ThemeId, string> = {
+  growth: "bg-signal",
+  margin: "bg-graphite",
+  operations: "bg-graphite-soft",
+  markets: "bg-muted",
+  channel: "bg-stone",
 };
 
-// Mobile constellation positions (simplified radial)
+/** Evenly spaced around an ellipse, walked theme-by-theme so neighbours share a theme. */
+const DESKTOP_POSITIONS: Record<string, { top: string; left: string }> = {
+  "spec-to-reel-copilot": { top: "10%", left: "50%" },
+  "tender-radar": { top: "18%", left: "72%" },
+  "export-compliance-desk": { top: "38%", left: "86%" },
+  "distributor-signal": { top: "62%", left: "86%" },
+  "counter-answer": { top: "82%", left: "72%" },
+  "line-yield-watch": { top: "90%", left: "50%" },
+  "maintenance-foresight": { top: "82%", left: "28%" },
+  "quality-dossier": { top: "62%", left: "14%" },
+  "input-cost-lens": { top: "38%", left: "14%" },
+  "sku-rationaliser": { top: "18%", left: "28%" },
+};
+
+/** Two columns at 360px, so a 9rem node never overflows or collides with its neighbour. */
 const MOBILE_POSITIONS: Record<string, { top: string; left: string }> = {
-  "spec-to-reel-copilot": { top: "20%", left: "50%" },
-  "tender-radar": { top: "30%", left: "25%" },
-  "distributor-signal": { top: "30%", left: "75%" },
-  "counter-answer": { top: "50%", left: "85%" },
-  "line-yield-watch": { top: "60%", left: "75%" },
-  "maintenance-foresight": { top: "70%", left: "50%" },
-  "quality-dossier": { top: "60%", left: "25%" },
-  "input-cost-lens": { top: "50%", left: "15%" },
-  "sku-rationaliser": { top: "40%", left: "50%" },
-  "export-compliance-desk": { top: "75%", left: "75%" },
+  "spec-to-reel-copilot": { top: "8%", left: "27%" },
+  "tender-radar": { top: "8%", left: "73%" },
+  "sku-rationaliser": { top: "28%", left: "27%" },
+  "export-compliance-desk": { top: "28%", left: "73%" },
+  "input-cost-lens": { top: "48%", left: "27%" },
+  "distributor-signal": { top: "48%", left: "73%" },
+  "quality-dossier": { top: "68%", left: "27%" },
+  "counter-answer": { top: "68%", left: "73%" },
+  "maintenance-foresight": { top: "88%", left: "27%" },
+  "line-yield-watch": { top: "88%", left: "73%" },
 };
 
 export function OpportunityMap({
@@ -109,8 +117,8 @@ export function OpportunityMap({
                   x2={leftVal}
                   y2={topVal}
                   stroke="currentColor"
-                  strokeWidth="0.5"
-                  className="text-stone opacity-20"
+                  strokeWidth="0.4"
+                  className="text-graphite-soft opacity-30"
                 />
               );
             })}
@@ -128,9 +136,12 @@ export function OpportunityMap({
                 type="button"
                 tabIndex={-1}
                 onClick={() => onSelect(opp.id)}
-                className="absolute max-w-[9rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-stone bg-ivory-raised px-3 py-2 text-left text-xs hover:border-signal sm:text-sm"
+                className="absolute flex max-w-[9rem] -translate-x-1/2 -translate-y-1/2 items-start gap-2 rounded-full border border-stone bg-ivory-raised px-3 py-2 text-left text-xs leading-snug hover:border-signal sm:text-sm"
                 style={{ top: pos.top, left: pos.left }}
               >
+                <span
+                  className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${THEME_DOT[opp.theme]}`}
+                />
                 {opp.title}
               </button>
             );
@@ -144,7 +155,13 @@ export function OpportunityMap({
 
           return (
             <section key={themeId}>
-              <h3 className="eyebrow mb-3">{THEME_LABELS[themeId as ThemeId]}</h3>
+              <h3 className="eyebrow mb-3 flex items-center gap-2">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${THEME_DOT[themeId as ThemeId]}`}
+                  aria-hidden="true"
+                />
+                {THEME_LABELS[themeId as ThemeId]}
+              </h3>
               <ul className="space-y-2">
                 {opps.map((opp) => (
                   <li key={opp.id}>

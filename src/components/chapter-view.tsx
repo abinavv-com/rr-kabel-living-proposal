@@ -59,10 +59,10 @@ export function ChapterView({
                       <button
                         type="button"
                         onClick={() => onOpenNote(relatedNote.id)}
-                        className="inline-flex items-center gap-1 rounded-full border border-stone px-3 text-sm text-left transition-colors hover:border-signal hover:text-signal"
+                        className="inline-flex items-center gap-2 rounded-full border border-stone px-3 text-sm text-left transition-colors hover:border-signal hover:text-signal"
                       >
+                        <Link2 size={14} aria-hidden="true" className="shrink-0" />
                         {relatedNote.title}
-                        <Link2 size={14} />
                       </button>
                     </li>
                   ))}
