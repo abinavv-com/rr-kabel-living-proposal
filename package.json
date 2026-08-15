@@ -8,7 +8,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "test": "vitest"
+    "test": "vitest",
+    "verify:content": "vitest run src/lib/proposal-query.test.ts",
+    "qr": "node scripts/generate-qr.mjs",
+    "test:e2e": "playwright test",
+    "verify": "npm run test -- --run && npm run lint && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",

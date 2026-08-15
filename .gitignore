@@ -5,3 +5,6 @@ dist/
 !.env.example
 
 .worktrees/
+
+public/qr/*.png
+public/qr/*.svg
