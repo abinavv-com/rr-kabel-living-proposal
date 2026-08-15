@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #f2efe9;
+  --color-ivory-raised: #fbfaf7;
+  --color-graphite: #1d1c1b;
+  --color-graphite-soft: #4a4744;
+  --color-muted: #77716b;
+  --color-signal: #d51e30;
+  --color-signal-soft: #f7e4e5;
+  --color-stone: #ded8ce;
+
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ivory text-graphite font-sans antialiased;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal tracking-tight;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Practical touch target for every interactive control. */
+  button,
+  a[href],
+  summary,
+  [role="button"] {
+    min-height: 44px;
+  }
+
+  /* Inline links inside prose are text, not tap slabs. */
+  .prose-note a[href] {
+    min-height: 0;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply bg-ivory-raised border border-stone rounded-2xl;
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] uppercase tracking-[0.18em] text-muted font-medium;
+  }
+
+  /* Native <dialog> doubles as drawer (mobile) and sheet (desktop). */
+  dialog::backdrop {
+    background: rgb(29 28 27 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
