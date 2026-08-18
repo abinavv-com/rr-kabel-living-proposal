@@ -3,14 +3,15 @@ import { expect, test } from "@playwright/test";
 const MIN_TOUCH_TARGET = 44;
 
 // The desktop project meets the gate's (min-width: 900px) and (pointer: fine) query and
-// would be handed the QR plate on every navigation. Seed the same sessionStorage key the
-// "Continue on this screen" button writes, so these specs test the proposal itself.
+// would be handed the QR plate on every navigation. Seed the same sessionStorage keys the
+// gates write when dismissed/unlocked, so these specs test the proposal itself.
 test.beforeEach(async ({ page }, testInfo) => {
   // The gate's own spec needs to meet it undismissed.
   if (testInfo.title.includes("desktop gate")) return;
   await page.addInitScript(() => {
     try {
       sessionStorage.setItem("rrk-gate-dismissed", "1");
+      sessionStorage.setItem("rrk-unlocked", "1");
     } catch {
       /* private mode */
     }

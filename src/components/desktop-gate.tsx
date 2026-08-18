@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Reveal, WipeHeading } from "@/components/reveal";
 import { proposal } from "@/content/proposal";
+import { currentWindow, deriveCode, msUntilRotation } from "@/lib/passcode";
 
 const DISMISSED_KEY = "rrk-gate-dismissed";
 
@@ -61,12 +62,37 @@ export function useIsDesktop(): boolean {
 }
 
 /**
+ * The code the reader types on their phone. It is derived from the clock, so both
+ * devices agree without a server; it re-derives itself when the window rolls over
+ * so the plate is never showing a code that has just expired.
+ */
+function useLiveCode(): string {
+  const [code, setCode] = useState(() => deriveCode(currentWindow()));
+
+  useEffect(() => {
+    let timer = 0;
+    const schedule = () => {
+      // +250ms so we land just inside the new window, never on the boundary.
+      timer = window.setTimeout(() => {
+        setCode(deriveCode(currentWindow()));
+        schedule();
+      }, msUntilRotation() + 250);
+    };
+    schedule();
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  return code;
+}
+
+/**
  * Full-viewport QR code gate shown on desktop instead of the proposal.
  * Users can scan to open on their phone, or click to continue on screen.
  */
 export function DesktopGate({ onDismiss }: { onDismiss: () => void }) {
   const [qrSrc, setQrSrc] = useState<string>("");
   const [failed, setFailed] = useState(false);
+  const code = useLiveCode();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -148,8 +174,19 @@ export function DesktopGate({ onDismiss }: { onDismiss: () => void }) {
           </Reveal>
         )}
 
-        {/* URL fallback or display */}
+        {/* The passcode the reader types on their phone. */}
         <Reveal index={4} className="mb-12">
+          <div>
+            <span className="eyebrow text-copper block mb-4">Then enter this code</span>
+            <p className="font-mono text-5xl tracking-[0.35em] text-ivory">{code}</p>
+            <p className="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-dim">
+              Changes every ten minutes
+            </p>
+          </div>
+        </Reveal>
+
+        {/* URL fallback or display */}
+        <Reveal index={5} className="mb-12">
           <div>
             <span className="eyebrow text-copper block mb-4">Or open on your phone</span>
             <code className="font-mono text-xs text-dim block break-all leading-relaxed p-4 bg-raised/50 border border-edge">
@@ -159,7 +196,7 @@ export function DesktopGate({ onDismiss }: { onDismiss: () => void }) {
         </Reveal>
 
         {/* Dismiss button */}
-        <Reveal index={5}>
+        <Reveal index={6}>
           <button
             type="button"
             onClick={onDismiss}

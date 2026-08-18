@@ -11,6 +11,8 @@ import {
   rememberGateDismissed,
   useIsDesktop,
 } from "@/components/desktop-gate";
+import { PasscodeGate, alreadyUnlocked, rememberUnlocked } from "@/components/passcode-gate";
+import { BootSequence } from "@/components/boot-sequence";
 import { Reveal, WipeHeading } from "@/components/reveal";
 import { ChapterCard } from "@/components/chapter-card";
 import { ChapterView } from "@/components/chapter-view";
@@ -79,15 +81,36 @@ export function App() {
   // the QR plate again after choosing "continue on this screen" reads as a bug.
   const isDesktop = useIsDesktop();
   const [gateDismissed, setGateDismissed] = useState(gateAlreadyDismissed);
+
+  // The handoff: the laptop shows a code beside the QR, the phone asks for it.
+  // Both are seeded from session storage so a reload or a deep link does not send
+  // the reader back to the beginning. Every hook is declared before the early
+  // returns below, so the hook order never changes between renders.
+  const [unlocked, setUnlocked] = useState(alreadyUnlocked);
+  const [booted, setBooted] = useState(alreadyUnlocked);
+
   if (isDesktop && !gateDismissed) {
     return (
       <DesktopGate
         onDismiss={() => {
+          // Someone reading on the laptop already has the code in front of them;
+          // making them type it into the same screen would be theatre.
           rememberGateDismissed();
+          rememberUnlocked();
           setGateDismissed(true);
+          setUnlocked(true);
+          setBooted(true);
         }}
       />
     );
+  }
+
+  if (!unlocked) {
+    return <PasscodeGate onUnlock={() => setUnlocked(true)} />;
+  }
+
+  if (!booted) {
+    return <BootSequence onDone={() => setBooted(true)} />;
   }
 
   return (

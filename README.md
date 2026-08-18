@@ -32,6 +32,44 @@ Every note and opportunity must carry at least one provenance entry:
 derived from RR Kabel's internal systems. `validateProposal()` enforces the rules above and
 is covered by unit tests, so a broken link or an unsourced claim fails the build.
 
+## The laptop-to-phone handoff
+
+The proposal is meant to be read on a phone. On a laptop (>=900px with a fine pointer) it
+does not render the proposal at all — it shows a QR code and a six-character passcode.
+
+1. **Laptop** shows the QR plus a code that rotates every ten minutes.
+2. **Phone** scans the QR, then is asked for the code shown on the laptop.
+3. Correct code -> a short boot sequence -> the proposal.
+
+Both devices agree on the code with no server: it is derived from the wall clock
+(`src/lib/passcode.ts`). The current window plus the one either side are accepted, so a few
+minutes of clock skew between two devices is fine.
+
+> **This is a presentation ritual, not access control.** The derivation secret ships in the
+> client bundle, so anyone reading the JavaScript can generate valid codes. It exists to make
+> the handoff feel deliberate and to prove the reader is standing at the laptop — nothing
+> more. If this link is ever forwarded and needs real protection, put Vercel Deployment
+> Protection in front of it; do not extend this scheme.
+
+Escape hatches, all deliberate:
+
+- "Continue on this screen" on the laptop skips both the QR and the passcode — someone
+  reading on the laptop already has the code in front of them.
+- Both the dismissal and the unlock persist per tab in `sessionStorage`
+  (`rrk-gate-dismissed`, `rrk-unlocked`), so a reload or a deep link does not restart the
+  reader at the beginning.
+
+## Slow networks
+
+The proposal is opened over mobile data, often bad mobile data. Two defences:
+
+- `index.html` paints a dark ground and a pulsing copper line **before any JavaScript
+  parses**, so a slow phone never shows a blank white screen.
+- `src/components/skeleton.tsx` holds copper-shimmer phantom loaders that mirror the real
+  layout, so nothing jumps when content arrives.
+
+Both stop animating under `prefers-reduced-motion`.
+
 ## Verify
 
 ```powershell
@@ -58,7 +96,10 @@ vercel deploy --prod --yes
 
 ## Regenerate the QR code — required after every deploy
 
-The QR codes encode whatever `PROPOSAL_URL` was set to when they were generated. **If the
+This is the **printed / shareable** QR only. The QR shown on the laptop gate is generated at
+runtime from `window.location.href`, so it is always correct and never needs regenerating.
+
+The printed QR codes encode whatever `PROPOSAL_URL` was set to when they were generated. **If the
 deployment URL changes and you do not regenerate, the printed code points at the old host.**
 
 ```powershell
@@ -72,6 +113,7 @@ URL, a malformed URL, and any non-HTTPS host except `localhost`.
 
 ## What this is not
 
-No live ERP, CRM, MES or RR Connect integration. No authentication. No generative chat —
+No live ERP, CRM, MES or RR Connect integration. **No authentication** — the passcode is a
+presentation ritual, not a security boundary; see the handoff section above. No generative chat —
 the proposal guide is a deterministic lookup over the curated questions in
 `proposal.ts` and says so plainly when a question falls outside them.
