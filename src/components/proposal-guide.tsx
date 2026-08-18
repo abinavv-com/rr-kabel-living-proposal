@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { Reveal } from "@/components/reveal";
 import type { GuideAnswer, GuidePrompt } from "@/content/types";
 import { answerProposalQuestion, getNotes } from "@/lib/proposal-query";
 
@@ -84,26 +85,29 @@ export function ProposalGuide({
     <dialog
       ref={dialogRef}
       aria-label="Proposal guide"
-      className="m-0 mt-auto md:m-auto w-full md:max-w-lg bg-ivory-raised text-graphite border border-stone rounded-t-2xl md:rounded-2xl p-5 max-h-[85dvh] overflow-y-auto"
+      className="m-0 mt-auto md:m-auto w-full md:max-w-lg bg-pitch text-ivory border border-edge rounded-none md:rounded-none p-0 max-h-[85dvh] overflow-y-auto"
+      style={{
+        borderTop: `3px solid var(--color-copper)`,
+      }}
     >
       {/* Header */}
-      <div className="mb-6">
-        <p className="eyebrow mb-2">Proposal guide</p>
-        <p className="text-sm text-graphite-soft mb-4">
+      <div className="p-5 pb-4 border-b border-edge">
+        <p className="eyebrow mb-2 text-copper">Proposal guide</p>
+        <p className="text-sm text-dim mb-4">
           Answers come only from this prepared proposal.
         </p>
         <button
           type="button"
           aria-label="Close"
           onClick={() => onOpenChange(false)}
-          className="absolute top-5 right-5 p-1 flex items-center justify-center text-graphite-soft hover:text-graphite rounded-lg md:rounded-lg"
+          className="absolute top-5 right-5 p-1 flex items-center justify-center text-dim hover:text-copper"
         >
           <X size={20} />
         </button>
       </div>
 
       {/* Search form */}
-      <form onSubmit={handleSubmit} className="mb-6">
+      <form onSubmit={handleSubmit} className="p-5 border-b border-edge">
         <label htmlFor="proposal-query" className="sr-only">
           Ask about this proposal
         </label>
@@ -115,16 +119,16 @@ export function ProposalGuide({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ask about this proposal"
-              className="w-full min-h-[44px] px-3 py-2 bg-ivory border border-stone rounded-lg text-sm text-graphite placeholder:text-muted focus:border-signal"
+              className="w-full min-h-[44px] px-3 py-2 bg-ground border border-edge rounded-none text-sm text-ivory placeholder:text-dim focus:border-copper focus:outline-none"
             />
             <Search
               size={16}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-dim pointer-events-none"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2 bg-signal text-ivory-raised rounded-lg text-sm font-medium hover:opacity-90 min-h-[44px] flex items-center"
+            className="px-4 py-2 bg-copper text-pitch rounded-none text-sm font-medium hover:bg-copper-lit min-h-[44px] flex items-center"
           >
             Ask
           </button>
@@ -132,78 +136,94 @@ export function ProposalGuide({
       </form>
 
       {/* Main content area */}
-      {answer ? (
-        <div className="space-y-6">
-          {/* Answer display */}
-          <div role="status" className="prose-note">
-            <p className="text-sm text-graphite leading-relaxed">{answer.text}</p>
+      <div className="p-5">
+        {answer ? (
+          <div className="space-y-6">
+            {/* Answer display */}
+            <div role="status" className="prose-note">
+              <p className="text-base text-ivory leading-relaxed max-w-[60ch]">{answer.text}</p>
+            </div>
+
+            {/* Referenced notes section */}
+            {answer.status === "matched" && referencedNotes.length > 0 && (
+              <div>
+                <p className="eyebrow mb-3">Referenced in this proposal</p>
+                <ul className="list-none p-0 m-0 space-y-0 border-t border-edge">
+                  {referencedNotes.map((note) => (
+                    <li key={note.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleNoteClick(note.id)}
+                        className="w-full border-b border-l-2 border-edge border-l-transparent px-4 py-3 text-left text-sm leading-relaxed text-ash transition-colors hover:border-l-copper hover:bg-raised hover:text-ivory"
+                      >
+                        {note.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Unmatched fallback suggestions */}
+            {answer.status === "unmatched" && (
+              <div>
+                <p className="eyebrow mb-3 block">Try one of these</p>
+                <ul className="list-none p-0 m-0 space-y-0 border-t border-edge">
+                  {prompts.map((prompt, idx) => (
+                    <li key={prompt.id}>
+                      <Reveal
+                        as="div"
+                        variant="draw-in"
+                        index={idx}
+                        className="border-0"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handlePromptClick(prompt)}
+                          className="w-full text-left px-4 py-3 border-b border-edge hover:bg-raised transition-colors text-sm text-ash hover:text-ivory"
+                        >
+                          {prompt.question}
+                        </button>
+                      </Reveal>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Clear button */}
+            <button
+              type="button"
+              onClick={handleClear}
+              className="w-full px-3 py-2 text-sm text-dim hover:text-copper border-0 bg-transparent text-center font-mono uppercase tracking-wider"
+            >
+              Clear
+            </button>
           </div>
-
-          {/* Referenced notes section */}
-          {answer.status === "matched" && referencedNotes.length > 0 && (
-            <div>
-              <p className="eyebrow mb-3">Referenced in this proposal</p>
-              <ul className="list-none p-0 m-0 space-y-2">
-                {referencedNotes.map((note) => (
-                  <li key={note.id}>
-                    <button
-                      type="button"
-                      onClick={() => handleNoteClick(note.id)}
-                      className="w-full text-left px-3 py-3 border border-stone rounded-xl hover:border-signal text-sm text-graphite leading-relaxed"
-                    >
-                      {note.title}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Unmatched fallback suggestions */}
-          {answer.status === "unmatched" && (
-            <div>
-              <p className="eyebrow mb-3 block">Try one of these</p>
-              <ul className="list-none p-0 m-0 space-y-2">
-                {prompts.map((prompt) => (
-                  <li key={prompt.id}>
-                    <button
-                      type="button"
-                      onClick={() => handlePromptClick(prompt)}
-                      className="w-full text-left px-3 py-3 border border-stone rounded-xl hover:border-signal text-sm text-graphite"
-                    >
-                      {prompt.question}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Clear button */}
-          <button
-            type="button"
-            onClick={handleClear}
-            className="w-full px-3 py-2 text-sm text-graphite-soft hover:text-graphite border-0 bg-transparent text-center"
-          >
-            Clear
-          </button>
-        </div>
-      ) : (
-        /* Suggestions visible before typing */
-        <ul className="list-none p-0 m-0 space-y-2">
-          {prompts.map((prompt) => (
-            <li key={prompt.id}>
-              <button
-                type="button"
-                onClick={() => handlePromptClick(prompt)}
-                className="w-full text-left px-3 py-3 border border-stone rounded-xl hover:border-signal text-sm text-graphite"
-              >
-                {prompt.question}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+        ) : (
+          /* Suggestions visible before typing */
+          <ul className="list-none p-0 m-0 space-y-0 border-t border-edge">
+            {prompts.map((prompt, idx) => (
+              <li key={prompt.id}>
+                <Reveal
+                  as="div"
+                  variant="draw-in"
+                  index={idx}
+                  className="border-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handlePromptClick(prompt)}
+                    className="w-full text-left px-4 py-3 border-b border-edge hover:bg-raised transition-colors text-sm text-ash hover:text-ivory"
+                  >
+                    {prompt.question}
+                  </button>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </dialog>
   );
 }

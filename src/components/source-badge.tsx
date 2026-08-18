@@ -8,7 +8,7 @@ export function SourceBadge({ provenance }: { provenance: Provenance }) {
         href={provenance.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-0 gap-1 rounded-full border border-stone px-2.5 py-1 text-sm text-graphite-soft transition-colors hover:text-signal"
+        className="inline-chip font-mono uppercase text-sm text-ash transition-colors hover:text-copper"
       >
         {provenance.label}
         <ArrowUpRight size={12} />
@@ -19,14 +19,14 @@ export function SourceBadge({ provenance }: { provenance: Provenance }) {
 
   if (provenance.kind === "illustrative") {
     return (
-      <span className="inline-flex rounded-full bg-signal-soft px-2.5 py-1 text-sm text-signal">
+      <span className="inline-chip border border-copper-deep font-mono uppercase text-sm text-copper">
         Illustrative
       </span>
     );
   }
 
   return (
-    <span className="inline-flex rounded-full border border-stone px-2.5 py-1 text-sm text-muted">
+    <span className="inline-chip border border-edge font-mono uppercase text-sm text-dim">
       HMC point of view
     </span>
   );

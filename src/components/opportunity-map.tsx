@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Opportunity, ThemeId } from "@/content/types";
+import { useReveal, prefersReducedMotion } from "@/lib/motion";
+import { Reveal } from "@/components/reveal";
 
 export const THEME_LABELS: Record<ThemeId, string> = {
   growth: "Growth",
@@ -10,11 +12,11 @@ export const THEME_LABELS: Record<ThemeId, string> = {
 };
 
 const THEME_DOT: Record<ThemeId, string> = {
-  growth: "bg-signal",
-  margin: "bg-graphite",
-  operations: "bg-graphite-soft",
-  markets: "bg-muted",
-  channel: "bg-stone",
+  growth: "bg-copper-lit",
+  margin: "bg-copper",
+  operations: "bg-ash",
+  markets: "bg-dim",
+  channel: "bg-copper-deep",
 };
 
 /** Evenly spaced around an ellipse, walked theme-by-theme so neighbours share a theme. */
@@ -54,6 +56,9 @@ export function OpportunityMap({
 }) {
   const [isDesktop, setIsDesktop] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const { ref: constellationRef, shown: constellationShown } = useReveal<HTMLDivElement>();
+  const reduced = prefersReducedMotion();
 
   useEffect(() => {
     setMounted(true);
@@ -91,18 +96,29 @@ export function OpportunityMap({
       {/* Constellation. Decorative: the grouped list below is the accessible path to the
           same data, so this layer is hidden from AT rather than announcing every title twice. */}
       <div
+        ref={constellationRef}
         aria-hidden="true"
         className="relative min-h-[420px] overflow-hidden md:min-h-[520px]"
       >
-        {/* SVG lines from center to nodes */}
+        {/* SVG lines from center to nodes with drawing animation */}
         <svg
+          ref={svgRef}
           className="absolute inset-0 h-full w-full pointer-events-none"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          {/* Center hub glow */}
+          <defs>
+            <radialGradient id="hub-glow" cx="50%" cy="50%">
+              <stop offset="0%" stopColor="var(--color-copper)" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="var(--color-copper)" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="2" fill="url(#hub-glow)" />
+
           {mounted &&
-            opportunities.map((opp) => {
+            opportunities.map((opp, index) => {
               const pos = positions[opp.id];
               if (!pos) return null;
 
@@ -116,17 +132,23 @@ export function OpportunityMap({
                   y1="50"
                   x2={leftVal}
                   y2={topVal}
-                  stroke="currentColor"
+                  stroke="var(--color-copper)"
                   strokeWidth="0.4"
-                  className="text-graphite-soft opacity-30"
+                  pathLength={1}
+                  strokeDasharray={1}
+                  strokeDashoffset={reduced || constellationShown ? 0 : 1}
+                  style={{
+                    transition: `stroke-dashoffset 1.2s var(--ease-draw) ${index * 70}ms`,
+                  }}
+                  opacity="0.35"
                 />
               );
             })}
         </svg>
 
-        {/* Node buttons */}
+        {/* Node buttons with staggered reveal */}
         {mounted &&
-          opportunities.map((opp) => {
+          opportunities.map((opp, index) => {
             const pos = positions[opp.id];
             if (!pos) return null;
 
@@ -136,46 +158,56 @@ export function OpportunityMap({
                 type="button"
                 tabIndex={-1}
                 onClick={() => onSelect(opp.id)}
-                className="absolute flex max-w-[9rem] -translate-x-1/2 -translate-y-1/2 items-start gap-2 rounded-full border border-stone bg-ivory-raised px-3 py-2 text-left text-xs leading-snug hover:border-signal sm:text-sm"
-                style={{ top: pos.top, left: pos.left }}
+                className="draw-in absolute flex max-w-[9rem] -translate-x-1/2 -translate-y-1/2 items-start gap-2 border border-edge bg-raised/80 px-3 py-2 text-left text-xs leading-snug text-ivory backdrop-blur hover:border-copper sm:text-sm"
+                data-shown={constellationShown}
+                style={{
+                  top: pos.top,
+                  left: pos.left,
+                  "--reveal-delay": `${index * 70 + 1200}ms`,
+                } as React.CSSProperties}
               >
                 <span
                   className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${THEME_DOT[opp.theme]}`}
                 />
-                {opp.title}
+                <span className="font-mono">{opp.title}</span>
               </button>
             );
           })}
       </div>
 
-      {/* List fallback grouped by theme */}
+      {/* Editorial index list grouped by theme */}
       <div className="space-y-6">
-        {Object.entries(opportunitiesByTheme).map(([themeId, opps]) => {
+        {Object.entries(opportunitiesByTheme).map(([themeId, opps], sectionIndex) => {
           if (opps.length === 0) return null;
 
           return (
             <section key={themeId}>
-              <h3 className="eyebrow mb-3 flex items-center gap-2">
+              <h3 className="eyebrow mb-3 flex items-center gap-2 text-copper">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${THEME_DOT[themeId as ThemeId]}`}
                   aria-hidden="true"
                 />
                 {THEME_LABELS[themeId as ThemeId]}
               </h3>
-              <ul className="space-y-2">
-                {opps.map((opp) => (
-                  <li key={opp.id}>
+              <ul className="space-y-0 divide-y divide-edge border-t border-edge">
+                {opps.map((opp, itemIndex) => (
+                  <Reveal
+                    key={opp.id}
+                    as="li"
+                    index={sectionIndex * 10 + itemIndex}
+                    className=""
+                  >
                     <button
                       type="button"
                       onClick={() => onSelect(opp.id)}
-                      className="surface w-full text-left p-4 border-stone hover:border-signal"
+                      className="group w-full border-l-2 border-l-transparent px-4 py-4 text-left transition-colors hover:border-l-copper hover:bg-raised/40"
                     >
-                      <div className="font-medium">{opp.title}</div>
-                      <p className="text-graphite-soft text-sm mt-1">
-                        {opp.summary}
-                      </p>
+                      <div className="font-display text-xl text-ivory transition-colors group-hover:text-copper">
+                        {opp.title}
+                      </div>
+                      <p className="mt-2 max-w-[62ch] text-sm text-ash">{opp.summary}</p>
                     </button>
-                  </li>
+                  </Reveal>
                 ))}
               </ul>
             </section>

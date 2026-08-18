@@ -48,16 +48,25 @@ export interface GuidePrompt {
   noteIds: string[];
 }
 
+export interface Contact {
+  name: string;
+  role: string;
+  phone: string;
+  /** E.164, for the `tel:` link — a phone must be tappable, not retyped. */
+  phoneHref: string;
+  email: string;
+}
+
 export interface ProposalContent {
   recipient: string;
   thesis: string;
+  contact: Contact;
   chapters: Chapter[];
   notes: Note[];
   opportunities: Opportunity[];
   roadmap: RoadmapPhase[];
   guidePrompts: GuidePrompt[];
   proposalUrl?: string;
-  contactUrl: string;
 }
 
 export interface GuideAnswer {

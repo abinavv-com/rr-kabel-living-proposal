@@ -32,9 +32,12 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 border-b border-stone bg-ivory/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
-          <img src="/rr-kabel-logo.png" alt="RR Kabel" className="h-7 w-auto" />
+      <header className="sticky top-0 z-20 border-b border-edge bg-ground/80 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+          {/* Logo in a light chip to preserve legibility */}
+          <div className="bg-ivory p-1">
+            <img src="/rr-kabel-logo.png" alt="RR Kabel" className="h-7 w-auto" />
+          </div>
           <p className="eyebrow">Prepared for {recipient} · by HMC</p>
         </div>
       </header>
@@ -42,17 +45,27 @@ export function AppShell({
       <div className="mx-auto flex max-w-5xl gap-8 px-4 pb-32 pt-6 md:pb-12">
         <nav aria-label="Sections" className="hidden w-40 shrink-0 md:block">
           <ul className="sticky top-24 space-y-1">
-            {NAV_ITEMS.map((item) => (
+            {NAV_ITEMS.map((item, index) => (
               <li key={item.id}>
                 <a
                   href={item.href}
                   aria-current={activeId === item.id ? "page" : undefined}
-                  className={`flex items-center gap-2 rounded-xl px-3 text-sm transition-colors ${
+                  className={`flex items-center gap-2 px-3 py-2 text-sm transition-colors ${
                     activeId === item.id
-                      ? "bg-signal-soft text-signal"
-                      : "text-graphite-soft hover:text-signal"
+                      ? "text-copper"
+                      : "text-ash hover:text-ivory"
                   }`}
                 >
+                  {/* Active indicator: small vertical bar */}
+                  {activeId === item.id && (
+                    <span className="h-4 w-px bg-copper" aria-hidden="true"></span>
+                  )}
+                  {/* Two-digit index prefix in monospace, uppercase */}
+                  <span aria-hidden="true" className={`font-mono text-[0.68rem] uppercase tracking-wide ${
+                    activeId === item.id ? 'text-copper' : 'text-ash'
+                  }`} style={{ letterSpacing: '0.22em' }}>
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   {item.label}
                 </a>
               </li>
@@ -61,15 +74,18 @@ export function AppShell({
               <button
                 type="button"
                 onClick={onOpenGuide}
-                className="flex w-full items-center gap-2 rounded-xl px-3 text-left text-sm text-graphite-soft transition-colors hover:text-signal"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ash transition-colors hover:text-ivory"
               >
+                <span aria-hidden="true" className="font-mono text-[0.68rem] uppercase tracking-wide text-ash" style={{ letterSpacing: '0.22em' }}>
+                  04
+                </span>
                 Ask
               </button>
             </li>
           </ul>
         </nav>
 
-        <main id="main" className="min-w-0 flex-1">
+        <main id="main" className="stage min-w-0 flex-1">
           {children}
         </main>
       </div>
@@ -77,7 +93,7 @@ export function AppShell({
       {/* Mobile command dock */}
       <nav
         aria-label="Sections"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-stone bg-ivory-raised/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-edge bg-pitch/90 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <ul className="mx-auto flex max-w-lg items-stretch justify-around px-2 py-1">
@@ -88,8 +104,8 @@ export function AppShell({
                 <a
                   href={item.href}
                   aria-current={activeId === item.id ? "page" : undefined}
-                  className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[0.65rem] ${
-                    activeId === item.id ? "text-signal" : "text-graphite-soft"
+                  className={`flex flex-col items-center justify-center gap-0.5 px-2 text-[0.65rem] transition-colors ${
+                    activeId === item.id ? "text-copper" : "text-ash hover:text-ivory"
                   }`}
                 >
                   <Icon size={18} aria-hidden="true" />
@@ -102,7 +118,7 @@ export function AppShell({
             <button
               type="button"
               onClick={onOpenGuide}
-              className="flex w-full flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[0.65rem] text-graphite-soft"
+              className="flex w-full flex-col items-center justify-center gap-0.5 px-2 text-[0.65rem] text-ash transition-colors hover:text-ivory"
             >
               <MessageCircleQuestion size={18} aria-hidden="true" />
               Ask

@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Copy, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Mail, Phone } from "lucide-react";
 import { proposal } from "@/content/proposal";
 import { getChapter, getOpportunity } from "@/lib/proposal-query";
 import { AppShell } from "@/components/app-shell";
+import { Spine } from "@/components/spine";
+import { Ignition } from "@/components/ignition";
+import {
+  DesktopGate,
+  gateAlreadyDismissed,
+  rememberGateDismissed,
+  useIsDesktop,
+} from "@/components/desktop-gate";
+import { Reveal, WipeHeading } from "@/components/reveal";
 import { ChapterCard } from "@/components/chapter-card";
 import { ChapterView } from "@/components/chapter-view";
 import { OpportunityMap } from "@/components/opportunity-map";
@@ -64,12 +73,31 @@ export function App() {
 
   const activeId = route.view === "chapter" ? "home" : route.view;
 
+  // This proposal is made for a phone and delivered by QR, so a desktop visitor is
+  // handed the code instead — with an explicit way through if they cannot scan.
+  // Dismissal survives reloads and deep links for the rest of the tab — being handed
+  // the QR plate again after choosing "continue on this screen" reads as a bug.
+  const isDesktop = useIsDesktop();
+  const [gateDismissed, setGateDismissed] = useState(gateAlreadyDismissed);
+  if (isDesktop && !gateDismissed) {
+    return (
+      <DesktopGate
+        onDismiss={() => {
+          rememberGateDismissed();
+          setGateDismissed(true);
+        }}
+      />
+    );
+  }
+
   return (
     <AppShell
       recipient={proposal.recipient}
       activeId={activeId}
       onOpenGuide={() => setGuideOpen(true)}
     >
+      <Ignition recipient={proposal.recipient} />
+      <Spine />
       {route.view === "home" && <Home />}
 
       {route.view === "chapter" &&
@@ -80,14 +108,19 @@ export function App() {
         ))}
 
       {route.view === "opportunities" && (
-        <section className="space-y-6">
+        <section className="space-y-10">
           <div>
-            <p className="eyebrow">Where value sits</p>
-            <h1 className="font-display text-3xl sm:text-4xl">Ten places to start</h1>
-            <p className="mt-2 max-w-2xl leading-relaxed text-graphite-soft">
-              Select any opportunity to see why it is worth doing now and what the first step
-              would be.
-            </p>
+            <p className="eyebrow text-copper">Where value sits</p>
+            <WipeHeading
+              lines={["Ten places to start"]}
+              className="mt-3 font-display text-4xl sm:text-6xl"
+            />
+            <Reveal index={1}>
+              <p className="mt-5 max-w-xl leading-relaxed text-ash">
+                Select any opportunity to see why it is worth doing now and what the first
+                step would be.
+              </p>
+            </Reveal>
           </div>
           <OpportunityMap
             opportunities={proposal.opportunities}
@@ -119,75 +152,109 @@ export function App() {
   );
 }
 
+/* The cover is a title card, not a hero. Trailing spaces keep the accessible name
+   of the split heading identical to `proposal.thesis`. */
+const THESIS_LINES = ["A living proposal ", "for what comes next."];
+
 function Home() {
   return (
-    <div className="space-y-8">
-      <section>
-        <h1 className="font-display text-4xl leading-[1.1] sm:text-6xl">{proposal.thesis}</h1>
+    <div>
+      <section className="flex min-h-[78dvh] flex-col justify-center">
+        <Reveal variant="draw-rule" className="rule mb-8 max-w-24 bg-copper" />
+
+        <WipeHeading
+          lines={THESIS_LINES}
+          className="font-display text-[2.75rem] leading-[0.98] sm:text-7xl md:text-8xl"
+        />
+
+        <Reveal index={3} className="mt-10 max-w-md">
+          <p className="text-ash leading-relaxed">
+            Four chapters, ten opportunities, and a ninety-day path — built as working
+            software rather than sent as an attachment.
+          </p>
+        </Reveal>
+
+        <Reveal index={4} className="mt-12 flex items-center gap-3 text-dim">
+          <ArrowDown size={14} aria-hidden="true" className="animate-pulse" />
+          <span className="eyebrow">Scroll</span>
+        </Reveal>
       </section>
 
-      <section aria-label="Chapters" className="grid gap-4 sm:grid-cols-2">
-        {proposal.chapters.map((chapter) => (
-          <ChapterCard key={chapter.id} chapter={chapter} href={`#/chapter/${chapter.id}`} />
+      <section aria-label="Chapters" className="mt-8">
+        {proposal.chapters.map((chapter, i) => (
+          <ChapterCard
+            key={chapter.id}
+            chapter={chapter}
+            href={`#/chapter/${chapter.id}`}
+            index={i}
+          />
         ))}
       </section>
 
-      <Actions />
+      <div className="mt-16">
+        <Actions />
+      </div>
     </div>
   );
 }
 
-const MEETING_PROMPT =
-  "We would like to walk through the RR Kabel living proposal with HMC and pick a first opportunity.";
-
 function Actions() {
-  const [copied, setCopied] = useState<"idle" | "ok" | "error">("idle");
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(MEETING_PROMPT);
-      setCopied("ok");
-    } catch {
-      setCopied("error");
-    }
-  };
+  const [showContact, setShowContact] = useState(false);
+  const { contact } = proposal;
 
   return (
-    <section className="surface p-5" aria-label="Next steps">
-      <p className="eyebrow">Take the next step</p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        {proposal.proposalUrl && (
-          <a
-            href={proposal.proposalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-graphite px-4 text-sm text-ivory"
+    <section aria-label="Next steps" className="border-t border-edge pt-8">
+      <Reveal>
+        <p className="eyebrow text-copper">Take the next step</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {proposal.proposalUrl && (
+            <a
+              href={proposal.proposalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-copper px-5 text-sm text-pitch transition-colors hover:bg-copper-lit"
+            >
+              Open the full proposal
+              <ArrowUpRight size={16} aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowContact((open) => !open)}
+            aria-expanded={showContact}
+            aria-controls="contact-details"
+            className="inline-flex items-center gap-2 bg-copper px-5 text-sm text-pitch transition-colors hover:bg-copper-lit"
           >
-            Open the full proposal
-            <ArrowUpRight size={16} aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
+            <Mail size={16} aria-hidden="true" />
+            Talk to HMC
+          </button>
+        </div>
+
+        {showContact && (
+          <div id="contact-details" className="mt-6 border-l-2 border-copper pl-5">
+            <p className="eyebrow text-copper">{contact.role}</p>
+            <p className="mt-2 font-display text-2xl text-ivory">{contact.name}</p>
+
+            <div className="mt-4 flex flex-col gap-1">
+              <a
+                href={`tel:${contact.phoneHref}`}
+                className="inline-flex w-fit items-center gap-3 font-mono text-lg text-ivory transition-colors hover:text-copper"
+              >
+                <Phone size={16} aria-hidden="true" className="shrink-0 text-copper" />
+                {contact.phone}
+              </a>
+              <a
+                href={`mailto:${contact.email}?subject=RR%20Kabel%20%C3%97%20HMC`}
+                className="inline-flex w-fit items-center gap-3 break-all font-mono text-sm text-ivory transition-colors hover:text-copper"
+              >
+                <Mail size={16} aria-hidden="true" className="shrink-0 text-copper" />
+                {contact.email}
+              </a>
+            </div>
+          </div>
         )}
-        <a
-          href={proposal.contactUrl}
-          className="inline-flex items-center gap-2 rounded-xl border border-stone px-4 text-sm hover:border-signal"
-        >
-          <Mail size={16} aria-hidden="true" />
-          Talk to HMC
-        </a>
-        <button
-          type="button"
-          onClick={copy}
-          className="inline-flex items-center gap-2 rounded-xl border border-stone px-4 text-sm hover:border-signal"
-        >
-          <Copy size={16} aria-hidden="true" />
-          Copy meeting request
-        </button>
-      </div>
-      <p role="status" className="mt-2 text-sm text-graphite-soft">
-        {copied === "ok" && "Copied to clipboard."}
-        {copied === "error" && "Could not copy — select and copy the text manually."}
-      </p>
+      </Reveal>
     </section>
   );
 }

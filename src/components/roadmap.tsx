@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { Reveal, WipeHeading } from "@/components/reveal";
 import type { RoadmapPhase } from "@/content/types";
 
 export function Roadmap({ phases }: { phases: RoadmapPhase[] }) {
@@ -6,47 +7,64 @@ export function Roadmap({ phases }: { phases: RoadmapPhase[] }) {
     <section className="w-full">
       <div className="mb-8">
         <p className="eyebrow mb-2">What we propose</p>
-        <h1 className="font-display text-3xl sm:text-4xl mb-3">The first 90 days</h1>
-        <p className="text-sm text-graphite-soft">
+        <WipeHeading
+          lines={["The first 90 days"]}
+          className="font-display text-4xl sm:text-6xl mb-3"
+        />
+        <p className="text-sm text-ivory">
           This is HMC&rsquo;s proposed shape for the engagement.{" "}
-          <span className="eyebrow ml-1 inline-block rounded-full border border-stone px-2.5 py-1 align-middle">
+          <span className="eyebrow inline-block border border-edge px-2 py-1 align-middle text-dim">
             HMC point of view
           </span>
         </p>
       </div>
 
-      <ol className="grid grid-cols-1 md:grid-cols-4 gap-4 list-none p-0 m-0 relative">
-        {/* Vertical connector line on mobile */}
-        <div
-          className="absolute left-5 top-0 bottom-0 w-px bg-stone md:hidden"
-          aria-hidden
+      <ol className="relative m-0 grid list-none grid-cols-1 gap-0 p-0 md:grid-cols-4 md:gap-6">
+        {/* The drawn line: down the left on mobile, across the top on desktop.
+            Two elements rather than one, because the axis and origin both change. */}
+        <Reveal
+          as="div"
+          variant="draw-rule-v"
+          className="absolute bottom-0 left-[7px] top-0 w-px bg-copper/60 md:hidden"
+        />
+        <Reveal
+          as="div"
+          variant="draw-rule"
+          className="absolute left-0 top-3 hidden h-px w-full origin-left bg-copper/60 md:block"
         />
 
         {phases.map((phase, index) => (
-          <li key={phase.id} className="relative md:flex md:flex-col">
-            {/* Step number badge */}
-            <div className="absolute left-0 top-5 z-10 w-10 h-10 rounded-full bg-signal text-ivory-raised flex items-center justify-center text-sm font-medium md:left-auto md:top-0 md:relative md:mb-4 md:w-8 md:h-8">
-              {index + 1}
-            </div>
+          <Reveal
+            key={phase.id}
+            as="li"
+            variant="draw-in"
+            index={index + 1}
+            className="relative pb-12 md:flex md:flex-col md:pb-0 md:pt-8"
+          >
+            {/* The node where this phase meets the drawn line. */}
+            <span
+              aria-hidden="true"
+              className="absolute left-1 top-1.5 h-2.5 w-2.5 rounded-full bg-copper md:left-0 md:top-[-4px]"
+              style={{ boxShadow: "0 0 10px 2px rgb(200 122 65 / 0.45)" }}
+            />
 
-            {/* Phase card */}
-            <div className="surface p-5 ml-14 md:ml-0 md:flex-1">
-              <p className="eyebrow mb-2">{phase.days}</p>
-              <h3 className="font-display text-xl mb-2 text-graphite">{phase.title}</h3>
-              <p className="text-graphite-soft mt-2 leading-relaxed text-sm mb-4">
-                {phase.outcome}
-              </p>
+            <div className="ml-10 md:ml-0 md:flex-1">
+              <p className="eyebrow text-copper">{phase.days}</p>
+              <h3 className="mt-3 font-display text-2xl text-ivory sm:text-3xl">
+                {phase.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-ash">{phase.outcome}</p>
 
-              <ul className="list-none p-0 m-0 space-y-2">
-                {phase.activities.map((activity, idx) => (
-                  <li key={idx} className="flex gap-2 items-start">
-                    <Check size={14} aria-hidden="true" className="text-signal shrink-0 mt-1" />
-                    <span className="text-sm text-graphite-soft">{activity}</span>
+              <ul className="m-0 mt-5 list-none space-y-2 p-0">
+                {phase.activities.map((activity) => (
+                  <li key={activity} className="flex items-start gap-2">
+                    <Check size={13} aria-hidden="true" className="mt-1 shrink-0 text-copper" />
+                    <span className="text-sm text-ash">{activity}</span>
                   </li>
                 ))}
               </ul>
             </div>
-          </li>
+          </Reveal>
         ))}
       </ol>
     </section>

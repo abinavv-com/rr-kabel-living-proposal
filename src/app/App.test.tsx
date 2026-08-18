@@ -55,7 +55,27 @@ describe("cover and chapters", () => {
     expect(proposal.proposalUrl).toBeUndefined();
     render(<App />);
     expect(screen.queryByRole("link", { name: /open the full proposal/i })).toBeNull();
-    expect(screen.getByRole("link", { name: /talk to hmc/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /talk to hmc/i })).toBeInTheDocument();
+  });
+
+  it("reveals the contact details from the Talk to HMC disclosure", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const toggle = screen.getByRole("button", { name: /talk to hmc/i });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: proposal.contact.phone })).toBeNull();
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: proposal.contact.phone })).toHaveAttribute(
+      "href",
+      `tel:${proposal.contact.phoneHref}`,
+    );
+    expect(
+      screen.getByRole("link", { name: proposal.contact.email }),
+    ).toHaveAttribute("href", expect.stringContaining(`mailto:${proposal.contact.email}`));
   });
 });
 

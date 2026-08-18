@@ -33,7 +33,14 @@ const SOURCE = {
 export const proposal: ProposalContent = {
   recipient: "RR Kabel",
   thesis: "A living proposal for what comes next.",
-  contactUrl: "mailto:abinavv2006@gmail.com?subject=RR%20Kabel%20%C3%97%20HMC",
+
+  contact: {
+    name: "Havish",
+    role: "Havish M Consulting",
+    phone: "+91 98185 24222",
+    phoneHref: "+919818524222",
+    email: "havish@havishmconsulting.com",
+  },
 
   chapters: [
     {

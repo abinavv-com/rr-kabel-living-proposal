@@ -4,6 +4,9 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   reporter: "list",
+  // The motion layer means WebKit spends real time settling transitions before a click is
+  // considered safe; these specs measure 33-37s serially, so 30s is not a usable budget.
+  timeout: 90_000,
   use: { baseURL: "http://localhost:4173", trace: "on-first-retry" },
   projects: [
     { name: "mobile", use: { ...devices["iPhone 13"] } },
